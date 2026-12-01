@@ -121,6 +121,7 @@ html.bewegt .vorhang{display:block}
 .sek h2{margin-bottom:32px}
 .sektion-sub{max-width:720px;font-size:20px;margin-bottom:48px}
 .wort{display:inline-block;will-change:transform}
+.paar{white-space:nowrap}
 .blau{color:var(--blau-text)}
 .schwung{display:block;width:min(560px,80%);height:auto;margin-top:16px;overflow:visible}
 .schwung path{fill:none;stroke-linecap:butt}
@@ -445,6 +446,7 @@ a.kontakt-zeile:hover{transform:translateX(12px);color:var(--blau-text)}
 .formular .knopf{justify-self:start;margin-top:8px}
 .formular-hinweis{margin:0;font-size:15px;color:var(--text-leise)}
 .formular-hinweis a{color:var(--weiss);border-bottom:1px solid var(--blau)}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 .formular-gesendet{margin:0;padding:16px;border-left:6px solid var(--blau);background:var(--schwarz);color:var(--weiss)}
 
 /* ------------------------------------------------ Recht */
@@ -463,6 +465,7 @@ a.kontakt-zeile:hover{transform:translateX(12px);color:var(--blau-text)}
 .fuss-marke p{font-size:17px;max-width:360px}
 .fuss-social{display:flex;gap:12px;margin-top:24px}
 .fuss-social a{display:grid;place-items:center;width:48px;height:48px;background:var(--stahl-2);color:var(--weiss);clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%);transition:background-color .2s ease,translate .3s var(--feder),scale .1s ease}
+.fuss-social svg{width:22px;height:22px}
 .fuss-social a:hover{background:var(--blau);translate:0 -6px}
 .fuss-social a:active{scale:.97}
 .fuss-spalte{display:flex;flex-direction:column;align-items:flex-start}

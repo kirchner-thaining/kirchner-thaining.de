@@ -336,18 +336,43 @@
   });
   if (ruhig) alle("video").forEach(function(v){ v.pause(); v.removeAttribute("autoplay"); });
 
-  /* ---------- Formular-Attrappe ---------- */
-  alle("[data-formular-senden]").forEach(function(btn){
-    btn.addEventListener("click", function(){
-      var form = btn.closest("form"), h = form.querySelector(".formular-gesendet");
-      if (!h) {
-        h = doc.createElement("p"); h.className = "formular-gesendet";
-        h.textContent = "Danke! Für Dringendes gerne direkt anrufen: " + doc.querySelector('a[href^="tel:"]').textContent;
-        form.appendChild(h);
-        if (bewegt) G.from(h, {x:-60, opacity:0, duration:.45, ease:"power3.out"});
+  /* ---------- Formulare: echter POST an den Formular-Worker, Danke/Fehler kommen per ?gesendet=1 / ?fehler=1 zurueck ---------- */
+  function meldung(form, text, html){
+    var h = form.querySelector(".formular-gesendet");
+    if (!h) { h = doc.createElement("p"); h.className = "formular-gesendet"; h.setAttribute("role", "status"); form.appendChild(h); }
+    if (html) h.innerHTML = html; else h.textContent = text;
+    if (bewegt) G.from(h, {x:-60, opacity:0, duration:.45, ease:"power3.out"});
+    return h;
+  }
+  var tel = doc.querySelector('a[href^="tel:"]');
+  alle("[data-ts]").forEach(function(t){ t.value = String(Date.now()); });
+  alle("form.formular[action]").forEach(function(form){
+    form.addEventListener("submit", function(ev){
+      var hp = form.querySelector("[name=firma_url]");
+      if (hp && hp.value) { ev.preventDefault(); return; }
+      var fehlt = alle("[required]", form).filter(function(e){ return !e.checkValidity() || !String(e.value || "").trim(); });
+      if (fehlt.length) {
+        ev.preventDefault();
+        fehlt[0].focus();
+        meldung(form, "Bitte Name und Telefonnummer bzw. E-Mail eintragen, dann klappt es.");
+        return;
       }
+      var btn = form.querySelector("[data-formular-senden]");
+      if (btn) { btn.disabled = true; btn.classList.add("sendet"); }
     });
   });
+  (function(){
+    var f = doc.querySelector("form.formular[action]"), q = new URLSearchParams(location.search);
+    if (!f || !(q.has("gesendet") || q.has("fehler"))) return;
+    if (q.has("gesendet")) {
+      meldung(f, "Danke, Ihre Anfrage ist angekommen. Wir melden uns bei Ihnen. Für Dringendes gerne direkt anrufen: " + (tel ? tel.textContent : ""));
+    } else {
+      var m = f.getAttribute("data-mail") || "";
+      var h = meldung(f, "Das hat leider nicht geklappt. Bitte rufen Sie uns an: " + (tel ? tel.textContent : "") + (m ? " oder schreiben Sie an " + m : "") + ".");
+      h.setAttribute("role", "alert");
+    }
+    try { history.replaceState(null, "", location.pathname + location.hash); } catch(e){}
+  })();
 
   /* ---------- Leistungs-Fächer: aktives Feld klappt auf, Kipper fährt mit ---------- */
   var bahn = doc.querySelector(".bahn"), faecher = alle(".fach"), fachAktiv = 0;
@@ -618,8 +643,41 @@
     k.addEventListener("pointerleave", function(){ G.to(k, {x:0, y:0, duration:.7, ease:"elastic.out(1,.4)", overwrite:"auto"}); });
   });
 
-  window.addEventListener("load", function(){ ST.refresh(); });
-  if (doc.fonts && doc.fonts.ready) doc.fonts.ready.then(function(){ ST.refresh(); });
+  /* ---------- Ueberschriften: nie ein einzelnes Wort allein in der letzten Zeile ---------- */
+  function waisen(){
+    alle("h1, h2").forEach(function(h){
+      var w = alle(".wort", h).filter(function(x){ return !x.closest(".paar"); });
+      h.style.fontSize = "";
+      var alte = h.querySelector(".paar");
+      if (alte) { while (alte.firstChild) alte.parentNode.insertBefore(alte.firstChild, alte); alte.remove(); w = alle(".wort", h); }
+      if (w.length < 3 || !h.offsetParent) return;
+      var t = w.map(function(x){ return x.offsetTop; });   /* offsetTop ignoriert die Animations-Transformationen */
+      var verschieden = t.filter(function(y, i){ return t.findIndex(function(o){ return Math.abs(o - y) < 3; }) === i; });
+      if (verschieden.length < 2) return;
+      var letzte = w[w.length - 1], vorletzte = w[w.length - 2];
+      if (Math.abs(t[t.length - 1] - t[t.length - 2]) < 3) return;   /* letzte Zeile hat schon mehrere Woerter */
+      if (verschieden.length === w.length) return;   /* gestapelter Dreiklang */
+      var verfuegbar = h.clientWidth;   /* vor dem Einwickeln messen: das Paar selbst weitet den Kasten sonst mit */
+      var paar = doc.createElement("span"); paar.className = "paar";
+      vorletzte.parentNode.insertBefore(paar, vorletzte);
+      paar.appendChild(vorletzte); paar.appendChild(doc.createTextNode(" ")); paar.appendChild(letzte);
+      /* passt das Paar nicht in die Breite, wieder aufloesen */
+      var fs0 = parseFloat(getComputedStyle(h).fontSize), fs = fs0;
+      var luft = function(){ return verfuegbar - 2; };
+      while (paar.offsetWidth > luft() && fs > fs0 * .7) { fs -= 1; h.style.fontSize = fs + "px"; }
+      if (paar.offsetWidth > luft()) {
+        h.style.fontSize = "";
+        while (paar.firstChild) paar.parentNode.insertBefore(paar.firstChild, paar); paar.remove();
+      }
+    });
+  }
+  var waisenTimer;
+  function waisenSpaeter(){ clearTimeout(waisenTimer); waisenTimer = setTimeout(waisen, 120); }
+  window.addEventListener("resize", waisenSpaeter);
+  window.addEventListener("scroll", waisenSpaeter, {passive:true});
+  if (ST && ST.addEventListener) ST.addEventListener("refresh", waisenSpaeter);
+  window.addEventListener("load", function(){ ST.refresh(); waisenSpaeter(); setTimeout(waisen, 900); setTimeout(waisen, 2200); });
+  if (doc.fonts && doc.fonts.ready) doc.fonts.ready.then(function(){ ST.refresh(); waisenSpaeter(); });
 })();
 
 /* „Erstellt von HandwerksManufaktur“ im Fuß jeder Kundenseite (Noah, 30.11.2026).
