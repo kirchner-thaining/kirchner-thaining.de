@@ -574,7 +574,7 @@ a.kontakt-zeile:hover{transform:translateX(12px);color:var(--blau-text)}
 .hero-kino .kino-fenster picture,.hero-kino .kino-fenster img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .hero-kino .kino-fenster video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .4s ease}
 .hero-kino .kino-fenster video.laeuft{opacity:1}
-.hero-kino .hero-schleier{background:linear-gradient(90deg,rgba(5,7,12,.86) 0%,rgba(5,7,12,.5) 46%,rgba(5,7,12,.12) 100%),linear-gradient(0deg,rgba(5,7,12,.92) 0%,rgba(5,7,12,0) 40%)}
+.hero-kino .hero-schleier{background:linear-gradient(180deg,rgba(5,7,12,.66) 0%,rgba(5,7,12,.4) 13%,rgba(5,7,12,0) 26%),linear-gradient(90deg,rgba(5,7,12,.86) 0%,rgba(5,7,12,.5) 46%,rgba(5,7,12,.12) 100%),linear-gradient(0deg,rgba(5,7,12,.92) 0%,rgba(5,7,12,0) 40%)}
 .kino-riesig{position:absolute;left:0;right:0;bottom:-2%;z-index:-3;overflow:hidden;pointer-events:none;white-space:nowrap}
 .kino-riesig span{display:inline-block;font-family:var(--anzeige);font-weight:900;font-style:italic;text-transform:uppercase;font-size:clamp(120px,24vw,400px);line-height:.86;letter-spacing:-.02em;color:transparent;-webkit-text-stroke:2px rgba(127,174,255,.5);will-change:transform}
 .hero-kino h1{font-size:clamp(56px,min(8.6vw,15.5vh),150px);line-height:.88;margin-bottom:24px}
@@ -584,7 +584,7 @@ a.kontakt-zeile:hover{transform:translateX(12px);color:var(--blau-text)}
 .hero-kino h1 .zeile:nth-child(2){padding-left:0}
 .hero-kino h1 .zeile:nth-child(3){padding-left:0}
 .hero-kino .hero-in{padding-top:148px;padding-bottom:32px}
-.hero-kopfvideo .hero-medium video{position:absolute;inset:0}
+.hero-kopfvideo .hero-medium video{position:absolute;inset:0;opacity:0;transition:opacity .3s ease}.hero-kopfvideo .hero-medium video.laeuft{opacity:1}
 .hero-kopfvideo .hero-medium{background:var(--schwarz)}
 .hero-kopfvideo .hero-schleier{background:linear-gradient(90deg,rgba(5,7,12,.9) 0%,rgba(5,7,12,.6) 46%,rgba(5,7,12,.2) 100%),linear-gradient(0deg,rgba(5,7,12,.9) 0%,rgba(5,7,12,0) 40%)}
 
@@ -711,7 +711,7 @@ a.team-platz:active{scale:.98}
   .lk .l-karte-pfeil{margin-top:8px;font-size:15px;letter-spacing:.04em}
   .hero-kino h1{font-size:clamp(52px,16.5vw,96px)}
   .hero-kino h1 .zeile:nth-child(2),.hero-kino h1 .zeile:nth-child(3){padding-left:0}
-  .hero-kino .hero-schleier{background:linear-gradient(0deg,rgba(5,7,12,.96) 0%,rgba(5,7,12,.7) 52%,rgba(5,7,12,.3) 100%)}
+  .hero-kino .hero-schleier{background:linear-gradient(180deg,rgba(5,7,12,.5) 0%,rgba(5,7,12,0) 22%),linear-gradient(0deg,rgba(5,7,12,.96) 0%,rgba(5,7,12,.78) 38%,rgba(5,7,12,.6) 50%,rgba(5,7,12,.1) 70%,rgba(5,7,12,.06) 100%)}
   .kino-riesig{display:none}
   .ll-zeile{min-height:64px;gap:14px}
   .ll-icon{width:44px;height:44px}

@@ -80,7 +80,7 @@
      startet die erste Beruehrung alle sichtbaren Videos. */
   var sichtbar = [];
   function starte(v){
-    if (ruhig) return;
+    if (ruhig || v.dataset.halt) return;
     if (!v.src && v.dataset.src) { v.src = v.dataset.src; v.load(); }
     v.muted = true; var p = v.play(); if (p && p.catch) p.catch(function(){});
   }
@@ -280,27 +280,9 @@
     });
     stand();
   });
-  /* Kopfvideos erst laden, wenn die Seite selbst fertig ist (das Standbild steht solange) */
-  function nachLaden(f){
-    /* beim allerersten Aufruf am Handy erst nach dem Auftakt, sonst bremst das Video die Seite */
-    var neu = true; try { neu = !sessionStorage.getItem("kt-auftakt"); } catch(e){}
-    var pause = neu && window.matchMedia("(max-width:900px)").matches ? 2100 : 250;
-    function los(){ setTimeout(f, pause); }
-    if (doc.readyState === "complete") los(); else window.addEventListener("load", los);
-  }
-  alle("[data-kopfvideo]").forEach(function(v){
-    if (ruhig) return;
-    v.addEventListener("playing", function(){ v.classList.add("laeuft"); });
-    nachLaden(function(){ v.src = (v.dataset.hoch && window.matchMedia("(max-width: 700px)").matches) ? v.dataset.hoch : v.dataset.kopfvideo; sichtbar.push(v); starte(v); });
-  });
-  var kinoVideo = doc.querySelector(".kino-fenster video");
-  if (kinoVideo && !ruhig) {
-    kinoVideo.addEventListener("playing", function(){ kinoVideo.classList.add("laeuft"); });
-    nachLaden(function(){
-      kinoVideo.src = window.matchMedia("(max-width: 700px)").matches ? kinoVideo.dataset.hoch : kinoVideo.dataset.quer;
-      kinoVideo.play().catch(function(){});
-    });
-  }
+  /* Kopfvideos startet das kleine Skript direkt neben dem Video. Hier nur: lehnt das Handy den Start ab (Stromsparmodus),
+     holt ihn die erste Beruehrung nach (Liste sichtbar) */
+  alle(".hero-video").forEach(function(v){ if (!ruhig && v.src) sichtbar.push(v); else if (!ruhig) v.addEventListener("loadstart", function(){ sichtbar.push(v); }, {once:true}); });
   var streifen = alle(".streif"), aktiv = -1, takt = null, angehalten = false;
   function streif(i){
     if (!streifen.length) return;
@@ -329,7 +311,8 @@
       btn.setAttribute("aria-label", angehalten ? "Video abspielen" : "Video pausieren");
       alle("video", hero).forEach(function(v){
         var laeuft = !streifen.length || v.closest(".streif.aktiv");
-        if (angehalten) v.pause(); else if (laeuft) v.play().catch(function(){});
+        if (angehalten) { v.dataset.halt = "1"; v.pause(); } else delete v.dataset.halt;
+        if (!angehalten && laeuft) v.play().catch(function(){});
       });
       streifTakt();
     });
@@ -464,6 +447,9 @@
   var hero = doc.querySelector(".hero");
   if (hero) {
     var h1 = hero.querySelector("h1"), zeilen = alle(".zeile", h1);
+    /* Beim ersten Aufruf lief das Video hinter dem Auftakt: beim Aufgehen wieder von vorn, damit die staerkste Szene zu sehen ist */
+    var kopfV = hero.querySelector(".hero-video");
+    if (erst && kopfV) setTimeout(function(){ if (kopfV.readyState > 1 && kopfV.currentTime < 4) kopfV.currentTime = 0; }, 1350 / schnell);
     var t = G.timeline({delay: (erst ? 1.35 : .45) / schnell}); t.timeScale(schnell > 1 ? 1.25 : 1);
     var fenster = hero.querySelector(".kino-fenster"), riesig = hero.querySelector(".kino-riesig span");
     var VOLL = "polygon(-30% 0%, 130% 0%, 130% 100%, -30% 100%)";
@@ -663,7 +649,7 @@
       paar.appendChild(vorletzte); paar.appendChild(doc.createTextNode(" ")); paar.appendChild(letzte);
       /* passt das Paar nicht in die Breite, wieder aufloesen */
       var fs0 = parseFloat(getComputedStyle(h).fontSize), fs = fs0;
-      var luft = function(){ return verfuegbar - 2; };
+      var luft = function(){ return verfuegbar - 6; };
       while (paar.offsetWidth > luft() && fs > fs0 * .7) { fs -= 1; h.style.fontSize = fs + "px"; }
       if (paar.offsetWidth > luft()) {
         h.style.fontSize = "";
